@@ -74,6 +74,7 @@ def question_data(**more):
 def test_writing_and_editing_a_question(world):
     client = client_for(world.tara)
     url = f"/banks/{world.bank.pk}/questions/new/"
+    assert client.get(url).text.count(" checked") == 1, "one kind is chosen to begin with"
     client.post(url, question_data())
     question = Question.objects.get(text="2 + 2?")
     ids = [option["id"] for option in question.spec["options"]]

@@ -54,7 +54,7 @@ class QuestionForm(forms.ModelForm):
                 self.initial[name] = spec.get(name)
             self.initial["accepted"] = "\n".join(spec.get("accepted", []))
         elif not self.is_bound:
-            self.initial.setdefault("kind", Kind.SINGLE)
+            self.initial["kind"] = Kind.SINGLE
         self._saved_options = spec.get("options", [])
 
     @property
