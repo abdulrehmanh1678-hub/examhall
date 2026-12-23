@@ -3,9 +3,9 @@
 <div class="head"><div><a class="back" href="{% url 'assignment' assignment.pk %}">{{ exam }}, {{ assignment.classroom }}</a><h1>How it went</h1></div></div>
 {% if stats.mean is not None %}
 <section class="sheet"><div class="figures"><div><b>{{ stats.mean|floatformat:0 }}%</b><span class="soft">average</span></div><div><b>{{ stats.median|floatformat:0 }}%</b><span class="soft">middle student</span></div><div><b>{{ stats.lowest|floatformat:0 }}% to {{ stats.highest|floatformat:0 }}%</b><span class="soft">lowest to highest</span></div><div><b>{{ stats.sat }}</b><span class="soft">sat it</span></div></div>
-<svg class="bars" viewBox="0 0 640 170" role="img" aria-label="Students in each band of marks: {% for band in bands %}{{ band.label }}, {{ band.count }}{% if not forloop.last %}; {% endif %}{% endfor %}">
+<svg class="bars bars--marks" viewBox="0 0 640 184" role="img" aria-label="Students in each band of marks: {% for band in bands %}{{ band.label }}, {{ band.count }}{% if not forloop.last %}; {% endif %}{% endfor %}">
 <line class="axis" x1="0" y1="140.5" x2="640" y2="140.5"/>
-{% for band in bands %}<rect class="bar" x="{{ band.x }}" y="{{ band.y }}" width="56" height="{{ band.height }}" rx="2"/>{% if band.count %}<text x="{{ band.middle }}" y="{{ band.label_y }}" text-anchor="middle">{{ band.count }}</text>{% endif %}<text x="{{ band.middle }}" y="159" text-anchor="middle">{{ band.label }}</text>{% endfor %}</svg></section>
+{% for band in bands %}<rect class="bar" x="{{ band.x }}" y="{{ band.y }}" width="56" height="{{ band.height }}" rx="2"/>{% if band.count %}<text x="{{ band.middle }}" y="{{ band.label_y }}" text-anchor="middle">{{ band.count }}</text>{% endif %}<text x="{{ band.middle }}" y="159" text-anchor="middle">{{ band.label }}</text>{% endfor %}<text x="320" y="180" text-anchor="middle">Marks earned, %</text></svg></section>
 {% else %}<p class="sheet">There are no fully marked papers yet.</p>{% endif %}
 <section class="paper">{% for item in stats.questions %}<article class="q"><div class="q__head"><h2>Question {{ item.number }}</h2><span class="q__marks">{% if item.percent is not None %}{{ item.percent }}% of the marks earned{% endif %}</span></div>
 <p class="qtext" dir="auto">{{ item.question.text|truncatechars:220 }}</p>

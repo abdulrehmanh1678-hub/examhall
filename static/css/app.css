@@ -687,6 +687,10 @@ dl.facts {
   grid-template-columns: minmax(0, 1fr) 15rem;
   align-items: start;
 }
+.exam > noscript,
+.exam > .notes {
+  grid-column: 1 / -1;
+}
 .strip {
   position: sticky;
   top: 5.5rem;
@@ -816,6 +820,9 @@ dialog::backdrop {
   display: block;
   width: 100%;
   height: auto;
+}
+.bars--marks {
+  max-width: 44rem;
 }
 .bars .bar {
   fill: var(--graphite);

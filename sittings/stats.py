@@ -86,7 +86,7 @@ def band_shapes(bands, height=110, base=140):
         shapes.append(
             {
                 "count": size,
-                "label": f"{index * 10}–{index * 10 + (9 if index < 9 else 10)}%",
+                "label": f"{index * 10}–{index * 10 + (9 if index < 9 else 10)}",
                 "x": index * 64 + 4,
                 "middle": index * 64 + 32,
                 "y": base - bar,
