@@ -31,9 +31,9 @@ Students need no email address. A teacher pastes in a list of names and prints a
 
 ### Finding a wrong key
 
-The figures page compares how students did on each question with how they did overall. When strong students get a question wrong and weak ones get it right, the key is usually the problem. Correct it once, and every paper is marked again. Marks given by hand stay.
+The figures page compares each question with how students did on the rest of the paper. When most of the strongest students agree on an option the key calls wrong, the key is usually the problem, and the page says so. Correct it once, and every paper is marked again. Marks given by hand stay.
 
-![The figures page points out a question that strong students got wrong](docs/wrong-key.png)
+![The figures page points out an option most of the strongest students chose and the key calls wrong](docs/wrong-key.png)
 
 ### Marking
 
@@ -94,7 +94,7 @@ A save carries the id of the tab that made it, a sequence number, and the versio
 
 ```sh
 pip install -r requirements-dev.txt
-pytest                                      # 213 tests
+pytest                                      # 214 tests
 npm test                                    # 15 tests of the answer queue, no packages needed
 pytest -o addopts= -n 3 tests/browser       # 16 tests in Chrome, with DATABASE_URL set to PostgreSQL
 ```

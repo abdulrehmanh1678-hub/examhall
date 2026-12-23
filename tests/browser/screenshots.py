@@ -73,7 +73,7 @@ def main():
         teacher.get_by_role("link", name="How it went").click()
         teacher.wait_for_load_state()
         save(teacher, "statistics")
-        teacher.get_by_text("Students who did well overall did worse here").scroll_into_view_if_needed()
+        teacher.get_by_text("Most of the strongest students chose").scroll_into_view_if_needed()
         teacher.evaluate("window.scrollBy(0, 260)")
         save(teacher, "wrong-key")
         teacher.get_by_role("link", name="Correct the key").first.click()

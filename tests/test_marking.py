@@ -311,10 +311,21 @@ def test_a_wrong_key_shows_up_in_the_figures(world):
         sit(world, student, {"single": "wrong" if strong else "right", "multi": grade, "numeric": grade})
     figures = stats.for_assignment(world.assignment)
     assert figures.questions[0].discrimination == pytest.approx(-1)
-    assert "Check the key" in figures.questions[0].note
+    assert "chose “wrong one”, which the key calls wrong. Check the key." in figures.questions[0].note
+    assert [question.key_looks_wrong for question in figures.questions] == [True, False, False, False, False]
     page = client_for(world.tara).get(f"/set/{world.assignment.pk}/statistics/").text
-    assert "Students who did well overall did worse here" in page
+    assert "Most of the strongest students chose “wrong one”" in page
     assert f"/questions/{world.questions['single'].pk}/key/" in page
+
+
+def test_a_small_dip_below_zero_is_not_called_a_wrong_key(world):
+    question = world.questions["numeric"]
+    common = {"question": question, "number": 1, "answered": 20, "blank": 0, "facility": 0.5}
+    assert not stats.QuestionStats(**common, discrimination=-0.3, papers=20).key_looks_wrong
+    clear = stats.QuestionStats(**common, discrimination=-0.6, papers=20)
+    assert "did worse here" in clear.note
+    question.voided = True
+    assert not clear.key_looks_wrong
 
 
 def test_results_file(world):

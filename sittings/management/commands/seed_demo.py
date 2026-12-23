@@ -164,13 +164,20 @@ BIOLOGY = [
     ),
 ]
 
-WRITTEN_ANSWERS = [
-    "It is a biconcave disc so it has a large surface area compared with its volume, and oxygen can diffuse in "
-    "quickly. It has no nucleus so there is more room for haemoglobin, which joins with oxygen.",
-    "Red blood cells are red because of haemoglobin. Haemoglobin carries the oxygen around the body.",
-    "They are small and bendy so they can squeeze through the capillaries one at a time, and they have haemoglobin.",
-    "No nucleus = more space for haemoglobin. Biconcave = more surface area. Flexible = fits in capillaries.",
+WRITTEN_POINTS = [
+    ["It has haemoglobin, which joins with oxygen and carries it.", "Haemoglobin inside picks up oxygen in the lungs."],
+    ["There's no nucleus, so more haemoglobin fits in.", "It lost its nucleus to make room."],
+    [
+        "It's a biconcave disc, so it has a large surface area for its volume.",
+        "The dip in the middle on both sides means oxygen gets in faster.",
+    ],
+    ["It bends, so it can squeeze through capillaries.", "It is small and flexible enough for the narrowest vessels."],
+]
+WRITTEN_GUESSES = [
+    "Red blood cells are red so you can see them.",
     "It is round so it can roll through the blood easily.",
+    "They fight germs and also carry things around the body.",
+    "Because the heart pumps them very fast.",
 ]
 SHORT_WRONG = ["mitocondria", "Mitocondria", "mitocondria ", "nucleus", "the power house", "chloroplast"]
 
@@ -324,7 +331,8 @@ class Command(BaseCommand):
             if knows:
                 return rng.choice([spec["accepted"][0], spec["accepted"][0].capitalize()])
             return rng.choice(SHORT_WRONG) if "cell" in question.text else rng.choice(["joule", "kg", "Newtens"])
-        return rng.choice(WRITTEN_ANSWERS[:4] if knows else WRITTEN_ANSWERS[1:])
+        points = rng.sample(WRITTEN_POINTS, rng.choice([2, 3, 3, 4] if knows else [0, 1, 1]))
+        return " ".join(rng.choice(point) for point in points) or rng.choice(WRITTEN_GUESSES)
 
     def waiting(self, assignment):
         return Answer.objects.filter(sitting__assignment=assignment, marks=None)
