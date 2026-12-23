@@ -14,7 +14,7 @@ Timed online exams for schools and tutoring centres. Teachers build a paper from
 
 **Right answers stay on the server.** Until a teacher releases results, nothing sent to a student says which option is right: not the page, not the reply to a save, not even the ids of the options. Results can't go out while anyone can still sit the same paper.
 
-![The exam page with no connection: two answers are kept on the computer and will be sent later](docs/offline.png)
+![The exam page with no connection: the last answer is kept on the computer and will be sent later](docs/offline.png)
 
 ## What it does
 
@@ -29,17 +29,25 @@ Timed online exams for schools and tutoring centres. Teachers build a paper from
 
 Students need no email address. A teacher pastes in a list of names and prints a slip for each one with a username and a first password.
 
+![The live list of a class: who is sitting, how many questions they've answered and how long they have left](docs/monitor.png)
+
 ### Finding a wrong key
 
 The figures page compares each question with how students did on the rest of the paper. When most of the strongest students agree on an option the key calls wrong, the key is usually the problem, and the page says so. Correct it once, and every paper is marked again. Marks given by hand stay.
 
 ![The figures page points out an option most of the strongest students chose and the key calls wrong](docs/wrong-key.png)
 
+![A class's marks as a chart, and how each option was chosen](docs/statistics.png)
+
 ### Marking
 
 Short answers that match the key are marked automatically, ignoring capitals, accents and spacing. The rest come to the teacher with identical answers grouped, so a common misspelling is marked once.
 
 ![Marking short answers without names, with identical answers grouped](docs/marking.png)
+
+### On a phone
+
+<img src="docs/phone.png" alt="The exam on a phone, with the question strip above the paper" width="320">
 
 ## Try it
 

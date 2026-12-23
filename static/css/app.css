@@ -906,6 +906,7 @@ dialog::backdrop {
   }
   .exam-bar__in {
     flex-wrap: wrap;
+    justify-content: space-between;
   }
   .exam-bar__title {
     flex-basis: 100%;

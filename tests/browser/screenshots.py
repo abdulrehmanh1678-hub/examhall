@@ -11,6 +11,8 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 BASE = os.environ.get("BASE_URL", "http://localhost:8000")
+# Enough to look like somebody halfway through.
+TYPED = {"SI unit of force": "newton", "A car speeds up": "3"}
 OUT = Path(__file__).resolve().parents[2] / "docs"
 
 
@@ -40,18 +42,17 @@ def main():
         student = sign_in(browser, "aiman", **desk)
         student.get_by_role("link", name="Get ready").click()
         student.wait_for_load_state()
-        save(student, "ready")
         student.get_by_role("button", name="Start the exam").click()
         student.wait_for_selector("html[data-ready]")
-        student.locator(".option").nth(1).click()
-        for box in student.locator("input.answer-box").all()[:2]:
-            box.fill("3")
+        for words, answer in TYPED.items():
+            student.locator(".q", has_text=words).locator("input.answer-box").fill(answer)
+        student.locator(".option", has_text="Making the box heavier").click()
         student.get_by_label("Check this again later").nth(2).check()
         student.wait_for_timeout(1500)
         student.evaluate("window.scrollTo(0, 0)")
         save(student, "exam")
         student.context.set_offline(True)
-        student.locator(".option").nth(0).click()
+        student.locator(".option", has_text="Making the floor rougher").click()
         student.get_by_text("No connection").wait_for()
         save(student, "offline")
         student.context.set_offline(False)
@@ -60,12 +61,8 @@ def main():
         phone.get_by_role("link", name="Go back to it").click()
         phone.wait_for_selector("html[data-ready]")
         save(phone, "phone")
-        phone.goto("/my-exams/")
-        phone.get_by_role("link", name="Motion and forces").click()
-        save(phone, "result")
 
         teacher = sign_in(browser, "omar", **desk)
-        save(teacher, "today")
         teacher.get_by_role("link", name="Forces: practice paper").first.click()
         teacher.wait_for_load_state()
         save(teacher, "monitor")
@@ -76,23 +73,12 @@ def main():
         teacher.get_by_text("Most of the strongest students chose").scroll_into_view_if_needed()
         teacher.evaluate("window.scrollBy(0, 260)")
         save(teacher, "wrong-key")
-        teacher.get_by_role("link", name="Correct the key").first.click()
-        teacher.wait_for_load_state()
-        save(teacher, "correct-key")
-        teacher.goto("/banks/")
-        teacher.get_by_role("link", name="Motion and forces").click()
-        teacher.wait_for_load_state()
-        save(teacher, "bank")
 
         biology = sign_in(browser, "hina", **desk)
         biology.get_by_role("link", name="Mark ").first.click()
         biology.get_by_role("link", name="Question 2").click()
         biology.wait_for_load_state()
         save(biology, "marking")
-        biology.goto("/exams/")
-        biology.get_by_role("link", name="weekly test").click()
-        biology.wait_for_load_state()
-        save(biology, "paper")
         browser.close()
 
 
