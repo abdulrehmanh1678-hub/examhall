@@ -12,7 +12,7 @@ Timed online exams for schools and tutoring centres. Teachers build a paper from
 
 **Late means late, but nothing vanishes.** An answer that arrives after time doesn't count. It's kept beside the paper with the time it arrived, and the teacher decides.
 
-**Right answers stay on the server.** Until a teacher releases results, nothing sent to a student says which option is right: not the page, not the reply to a save, not even the order or ids of the options. Results can't go out while anyone can still sit the same paper.
+**Right answers stay on the server.** Until a teacher releases results, nothing sent to a student says which option is right: not the page, not the reply to a save, not even the ids of the options. Results can't go out while anyone can still sit the same paper.
 
 ![The exam page with no connection: two answers are kept on the computer and will be sent later](docs/offline.png)
 

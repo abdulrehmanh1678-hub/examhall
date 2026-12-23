@@ -237,6 +237,9 @@ def test_the_whole_exam_works_from_the_keyboard(world, visit):
     expect(page.locator("#save-status")).to_have_text(SAVED)
     page.locator("#open-hand-in").focus()
     page.keyboard.press("Enter")
+    # A second Enter by mistake goes back to the paper.
+    expect(page.get_by_role("button", name="Keep working")).to_be_focused()
+    page.keyboard.press("Shift+Tab")
     expect(page.locator("#confirm-hand-in")).to_be_focused()
     page.keyboard.press("Enter")
     expect(page.get_by_role("heading", name="Your exam is handed in")).to_be_visible()

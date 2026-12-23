@@ -661,8 +661,9 @@ dl.facts {
   flex: 1;
   min-width: 0;
 }
-.exam-bar__title b {
-  display: block;
+.exam-bar__title h1 {
+  font-size: 1.0625rem;
+  letter-spacing: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

@@ -2,7 +2,7 @@
 {% block scripts %}<script type="module" src="{% static 'js/exam.js' %}"></script>{% endblock %}
 {% block top %}
 <header class="exam-bar"><div class="exam-bar__in">
-  <div class="exam-bar__title"><b>{{ exam }}</b><span id="save-status" role="status" data-state="saved">Loading…</span></div>
+  <div class="exam-bar__title"><h1>{{ exam }}</h1><span id="save-status" role="status" data-state="saved">Loading…</span></div>
   <div><span class="sr-only">Time left</span> <span id="timer" role="timer">--:--</span></div>
   <button class="btn btn--main" type="button" id="open-hand-in">Hand in</button>
 </div></header>
@@ -33,7 +33,7 @@
   <ol class="dots">{% for question in paper %}<li><a class="dot" href="#q{{ question.id }}" data-dot="{{ question.id }}" data-number="{{ question.number }}">{{ question.number }}</a></li>{% endfor %}</ol>
 </nav>
 <dialog id="hand-in" aria-labelledby="hand-in-title"><h2 id="hand-in-title">Hand in your exam?</h2><p id="hand-in-text"></p><p class="error" id="hand-in-problem" role="alert" hidden></p>
-<form method="dialog" class="actions"><button type="button" class="btn btn--main" id="confirm-hand-in">Hand in</button><button class="btn">Keep working</button></form></dialog>
+<form method="dialog" class="actions"><button type="button" class="btn btn--main" id="confirm-hand-in">Hand in</button><button class="btn" autofocus>Keep working</button></form></dialog>
 <dialog id="time-up" aria-labelledby="time-up-title"><h2 id="time-up-title">Time is up</h2><p id="time-up-text" role="status"></p></dialog>
 {{ page_data|json_script:"page-data" }}
 {% endblock %}
