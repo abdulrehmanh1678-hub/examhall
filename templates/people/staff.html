@@ -1,0 +1,10 @@
+{% extends "staff_base.html" %}{% block title %}Staff{% endblock %}
+{% block content %}
+<h1>Staff</h1>
+<div class="sheet sheet--flush scroll"><table><thead><tr><th>Name</th><th>Username</th><th>Role</th><th>Classes</th><th></th><th></th></tr></thead><tbody>
+{% for person in people %}<tr><td>{{ person.full_name }}</td><td>{{ person.username }}</td><td>{{ person.get_role_display }}{% if not person.is_active %} <span class="tag">Switched off</span>{% endif %}</td><td>{{ person.teaches.all|join:", " }}</td>
+<td>{% if person.role == "teacher" and person.is_active %}<form method="post" action="{% url 'staff_action' person.pk %}" data-confirm="Give {{ person.full_name }} a new password? The old one stops working.">{% csrf_token %}<button class="link small" name="action" value="reset">New password</button></form>{% endif %}</td>
+<td>{% if person.role == "teacher" %}<form method="post" action="{% url 'staff_action' person.pk %}">{% csrf_token %}<button class="link small" name="action" value="toggle">{{ person.is_active|yesno:"Switch off,Switch on" }}</button></form>{% endif %}</td></tr>{% endfor %}
+</tbody></table></div>
+<section class="sheet"><h2>Add teachers</h2><form method="post" class="stack">{% csrf_token %}{% include "_field.html" with field=form.names %}<div><button class="btn btn--main">Create accounts</button></div></form></section>
+{% endblock %}

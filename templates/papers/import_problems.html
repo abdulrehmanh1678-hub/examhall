@@ -1,0 +1,4 @@
+{% extends "staff_base.html" %}{% block title %}Import stopped{% endblock %}
+{% block content %}
+<div class="narrow stack"><h1>Nothing was imported</h1><div class="sheet"><p>Fix {{ problems|length|count:"thing" }} in the file, then import it again.</p><ul>{% for problem in problems %}<li>{{ problem }}</li>{% endfor %}</ul><p><a href="{% url 'bank_detail' bank.pk %}">Back to {{ bank }}</a></p></div></div>
+{% endblock %}

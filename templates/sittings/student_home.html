@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block title %}My exams{% endblock %}
+{% block content %}
+<h1>My exams</h1>
+{% for sitting in running %}<section class="sheet"><div class="head"><div><h2>{{ sitting.exam }}</h2><p>You're in the middle of this one. It ends at {{ sitting.deadline|date:"H:i" }}.</p></div><a class="btn btn--main btn--big" href="{% url 'sitting' sitting.pk %}">Go back to it</a></div></section>{% endfor %}
+{% for assignment in open_now %}<section class="sheet"><div class="head"><div><h2>{{ assignment.exam }}</h2><p>{{ assignment.classroom }}. Open until {{ assignment.ends|date:"j M, H:i" }}.</p></div><a class="btn btn--main" href="{% url 'ready' assignment.pk %}">Get ready</a></div></section>{% endfor %}
+{% if not running and not open_now %}<p class="sheet">No exam is open right now.</p>{% endif %}
+{% if upcoming %}<section class="sheet sheet--flush scroll"><div class="sheet__title"><h2>Coming up</h2></div><table><thead><tr><th>Exam</th><th>Class</th><th>Opens</th><th class="n">Time</th></tr></thead><tbody>{% for assignment in upcoming %}<tr><td><a href="{% url 'ready' assignment.pk %}">{{ assignment.exam }}</a></td><td>{{ assignment.classroom }}</td><td>{{ assignment.opens_at|date:"D j M, H:i" }}</td><td class="n">{{ assignment.exam.duration_minutes }} min</td></tr>{% endfor %}</tbody></table></section>{% endif %}
+{% if done or missed %}<section class="sheet sheet--flush scroll"><div class="sheet__title"><h2>Finished</h2></div><table><thead><tr><th>Exam</th><th>Date</th><th class="n">Result</th></tr></thead><tbody>
+{% for sitting in done %}<tr><td><a href="{% url 'sitting' sitting.pk %}">{{ sitting.exam }}</a></td><td>{{ sitting.started_at|date:"j M Y" }}</td><td class="n">{% if sitting.assignment.released_at and not sitting.to_mark %}{{ sitting.score|num }} / {{ sitting.max_score|num }}{% else %}<span class="soft">Not out yet</span>{% endif %}</td></tr>{% endfor %}
+{% for assignment in missed %}<tr><td>{{ assignment.exam }}</td><td>{{ assignment.opens_at|date:"j M Y" }}</td><td class="n"><span class="soft">Not sat</span></td></tr>{% endfor %}</tbody></table></section>{% endif %}
+{% endblock %}

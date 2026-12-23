@@ -1,0 +1,10 @@
+{% extends "staff_base.html" %}{% block title %}{% if classroom.pk %}Edit {{ classroom }}{% else %}New class{% endif %}{% endblock %}
+{% block content %}
+<div class="narrow stack">
+  <h1>{% if classroom.pk %}Edit {{ classroom }}{% else %}New class{% endif %}</h1>
+  <form method="post" class="sheet stack">{% csrf_token %}{% include "_form_errors.html" %}
+    {% for field in form %}{% include "_field.html" %}{% endfor %}
+    <div class="actions"><button class="btn btn--main">Save class</button><a href="{% if classroom.pk %}{% url 'class_detail' classroom.pk %}{% else %}{% url 'class_list' %}{% endif %}">Cancel</a></div>
+  </form>
+</div>
+{% endblock %}

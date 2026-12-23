@@ -1,0 +1,48 @@
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: examhall
+      POSTGRES_USER: examhall
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Put POSTGRES_PASSWORD in .env}
+    volumes:
+      - data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U examhall"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  web:
+    build: .
+    image: examhall
+    environment: &settings
+      SECRET_KEY: ${SECRET_KEY:?Put SECRET_KEY in .env}
+      DATABASE_URL: postgres://examhall:${POSTGRES_PASSWORD}@db/examhall
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1}
+      CSRF_TRUSTED_ORIGINS: ${CSRF_TRUSTED_ORIGINS:-}
+      HTTPS: ${HTTPS:-0}
+      BEHIND_PROXY: ${BEHIND_PROXY:-0}
+      SEED_DEMO: ${SEED_DEMO:-0}
+    ports:
+      - "127.0.0.1:${PORT:-8000}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # Hands in the papers of students who closed the page and never came back.
+  closer:
+    image: examhall
+    command: ["python", "manage.py", "close_expired_sittings", "--every", "15"]
+    environment: *settings
+    healthcheck:
+      disable: true
+    depends_on:
+      web:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  data:

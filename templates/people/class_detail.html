@@ -1,0 +1,40 @@
+{% extends "staff_base.html" %}{% block title %}{{ classroom }}{% endblock %}
+{% block content %}
+<div class="head"><div><a class="back" href="{% url 'class_list' %}">Classes</a><h1>{{ classroom }}</h1><p class="soft">{{ classroom.teachers.all|join:", "|default:"No teacher yet" }}</p></div>
+<div class="actions"><a class="btn" href="{% url 'class_edit' classroom.pk %}">Edit class</a></div></div>
+<section class="sheet sheet--flush scroll">
+  <div class="sheet__title"><h2>{{ students|length|count:"student" }}</h2></div>
+  {% if students %}
+  <table><thead><tr><th>Name</th><th>Username</th><th></th><th></th></tr></thead><tbody>
+  {% for student in students %}<tr><td>{{ student.full_name }}</td><td>{{ student.username }}{% if student.must_change_password %} <span class="tag">Not signed in yet</span>{% endif %}</td>
+    <td><form method="post" action="{% url 'student_reset_password' classroom.pk student.pk %}" data-confirm="Give {{ student.full_name }} a new password? The old one stops working.">{% csrf_token %}<button class="link small">New password</button></form></td>
+    <td><form method="post" action="{% url 'class_remove_student' classroom.pk student.pk %}" data-confirm="Take {{ student.full_name }} out of this class?">{% csrf_token %}<button class="link small">Remove</button></form></td></tr>{% endfor %}
+  </tbody></table>
+  {% else %}<p class="empty">Nobody is in this class yet. Paste their names below.</p>{% endif %}
+</section>
+<section class="sheet">
+  <h2>Add new students</h2>
+  <form method="post" class="stack">{% csrf_token %}
+    {% include "_field.html" with field=names_form.names %}
+    <p class="soft small">Each one gets a username and a first password, on slips you can print. No email address is needed.</p>
+    <div><button class="btn btn--main">Create accounts</button></div>
+  </form>
+</section>
+{% if existing_form.fields.students.queryset.exists %}
+<section class="sheet">
+  <h2>Add students who already have an account</h2>
+  <form method="post" class="stack">{% csrf_token %}<input type="hidden" name="action" value="existing">
+    {% include "_field.html" with field=existing_form.students ticks="ticks--tall" %}
+    <div><button class="btn">Add to class</button></div>
+  </form>
+</section>
+{% endif %}
+{% if assignments %}
+<section class="sheet sheet--flush scroll">
+  <div class="sheet__title"><h2>Exams set for this class</h2></div>
+  <table><thead><tr><th>Exam</th><th>Opens</th><th>Closes</th></tr></thead><tbody>
+  {% for assignment in assignments %}<tr><td><a href="{% url 'assignment' assignment.pk %}">{{ assignment.exam }}</a></td><td>{{ assignment.opens_at|date:"j M Y, H:i" }}</td><td>{{ assignment.closes_at|date:"j M Y, H:i" }}</td></tr>{% endfor %}
+  </tbody></table>
+</section>
+{% endif %}
+{% endblock %}

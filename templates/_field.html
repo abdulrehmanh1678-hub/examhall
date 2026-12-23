@@ -1,0 +1,15 @@
+{% if field.field.widget.input_type == "checkbox" and not field.field.widget.allow_multiple_selected %}
+  <div class="field">
+    <label class="tick">{{ field }} {{ field.label }}</label>
+{% elif field.use_fieldset %}
+  <fieldset class="field" {% if field.help_text %}aria-describedby="{{ field.auto_id }}_helptext"{% endif %}>
+    <legend>{{ field.label }}</legend>
+    <div class="ticks {{ ticks }}">{{ field }}</div>
+{% else %}
+  <div class="field">
+    <label for="{{ field.id_for_label }}">{{ field.label|capfirst }}{% if not field.field.required and not required_hint_off %} <span class="soft">(optional)</span>{% endif %}</label>
+    {{ field }}
+{% endif %}
+    {% if field.help_text %}<span class="help" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</span>{% endif %}
+    {% for error in field.errors %}<span class="error" id="{{ field.auto_id }}_error">{{ error }}</span>{% endfor %}
+{% if field.use_fieldset %}</fieldset>{% else %}</div>{% endif %}

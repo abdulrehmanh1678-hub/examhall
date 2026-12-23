@@ -1,0 +1,122 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: pip install -r requirements-dev.txt
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: djlint templates --lint
+      - name: Migrations match the models
+        run: python manage.py makemigrations --check --dry-run
+        env:
+          DEBUG: "1"
+      - name: Django's own checks for a live server
+        run: python manage.py check --deploy --fail-level WARNING
+        env:
+          SECRET_KEY: ${{ github.sha }}${{ github.sha }}
+          HTTPS: "1"
+
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.12", "3.13", "3.14"]
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: examhall
+          POSTGRES_PASSWORD: examhall
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 3s --health-timeout 3s --health-retries 20
+    env:
+      DATABASE_URL: postgres://examhall:examhall@localhost/examhall
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: pip install -r requirements-dev.txt
+      - run: pytest --cov=people --cov=papers --cov=sittings --cov-fail-under=95
+      - name: The same tests on SQLite
+        if: matrix.python == '3.13'
+        run: env -u DATABASE_URL pytest
+
+  javascript:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm test
+
+  browser:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: examhall
+          POSTGRES_PASSWORD: examhall
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 3s --health-timeout 3s --health-retries 20
+    env:
+      DATABASE_URL: postgres://examhall:examhall@localhost/examhall
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: pip install -r requirements-dev.txt
+      - name: Sit exams in Chrome
+        run: pytest -o addopts= -n 3 tests/browser
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Start everything the way the README says
+        run: |
+          printf 'SECRET_KEY=%s\nPOSTGRES_PASSWORD=%s\nSEED_DEMO=1\n' "$(openssl rand -hex 32)" "$(openssl rand -hex 32)" > .env
+          docker compose up --build --detach --wait --wait-timeout 180
+      - name: Sign in to the demo
+        run: |
+          set -eux
+          jar=$(mktemp)
+          curl -fsS -c "$jar" http://localhost:8000/sign-in/ > /dev/null
+          token=$(awk '$6 == "csrftoken" {print $7}' "$jar")
+          curl -fsSL -b "$jar" -c "$jar" -d "username=omar&password=examhall-demo&csrfmiddlewaretoken=$token" \
+            http://localhost:8000/sign-in/ | grep "Forces: practice paper"
+          docker compose exec -T web id -u | grep -v '^0$'
+          docker compose restart web
+          docker compose up --detach --wait
+          docker compose logs web | grep "Keeping the accounts"
+          test "$(docker compose ps --services --status running | wc -l)" = 3
+      - if: failure()
+        run: docker compose logs

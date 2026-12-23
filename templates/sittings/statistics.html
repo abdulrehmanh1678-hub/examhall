@@ -1,0 +1,16 @@
+{% extends "staff_base.html" %}{% block title %}How it went{% endblock %}
+{% block content %}
+<div class="head"><div><a class="back" href="{% url 'assignment' assignment.pk %}">{{ exam }}, {{ assignment.classroom }}</a><h1>How it went</h1></div></div>
+{% if stats.mean is not None %}
+<section class="sheet"><div class="figures"><div><b>{{ stats.mean|floatformat:0 }}%</b><span class="soft">average</span></div><div><b>{{ stats.median|floatformat:0 }}%</b><span class="soft">middle student</span></div><div><b>{{ stats.lowest|floatformat:0 }}% to {{ stats.highest|floatformat:0 }}%</b><span class="soft">lowest to highest</span></div><div><b>{{ stats.sat }}</b><span class="soft">sat it</span></div></div>
+<svg class="bars" viewBox="0 0 640 170" role="img" aria-label="Students in each band of marks: {% for band in bands %}{{ band.label }}, {{ band.count }}{% if not forloop.last %}; {% endif %}{% endfor %}">
+<line class="axis" x1="0" y1="140.5" x2="640" y2="140.5"/>
+{% for band in bands %}<rect class="bar" x="{{ band.x }}" y="{{ band.y }}" width="56" height="{{ band.height }}" rx="2"/>{% if band.count %}<text x="{{ band.middle }}" y="{{ band.label_y }}" text-anchor="middle">{{ band.count }}</text>{% endif %}<text x="{{ band.middle }}" y="159" text-anchor="middle">{{ band.label }}</text>{% endfor %}</svg></section>
+{% else %}<p class="sheet">There are no fully marked papers yet.</p>{% endif %}
+<section class="paper">{% for item in stats.questions %}<article class="q"><div class="q__head"><h2>Question {{ item.number }}</h2><span class="q__marks">{% if item.percent is not None %}{{ item.percent }}% of the marks earned{% endif %}</span></div>
+<p class="qtext" dir="auto">{{ item.question.text|truncatechars:220 }}</p>
+{% if item.note %}<p><span class="tag tag--warn">Look at this</span> {{ item.note }}{% if can_edit_exam and item.discrimination is not None and item.discrimination < -0.1 %} <a href="{% url 'correct_key' exam.pk item.question.pk %}">Correct the key</a>{% endif %}</p>{% endif %}
+{% if item.options %}<div class="optbars">{% for option in item.options %}<div class="optbar {% if option.correct %}is-right{% endif %}"><span dir="auto">{{ option.text }}{% if option.correct %} ✓{% endif %}</span><svg viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true" class="bars"><rect class="track" width="100" height="8"/><rect class="bar" width="{{ option.percent }}" height="8"/></svg><span class="n">{{ option.count }}</span></div>{% endfor %}</div>{% endif %}
+<p class="soft small">{{ item.answered }} answered, {{ item.blank }} left it blank{% if item.discrimination is not None %}. Discrimination {{ item.discrimination|floatformat:2 }}{% endif %}</p></article>{% endfor %}</section>
+<p class="soft small">Discrimination runs from −1 to 1. High means students who did well overall also did well on that question; below zero usually means a wrong key. It's worked out once {{ needed }} papers are marked.</p>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "staff_base.html" %}{% block title %}{% if question.pk %}Edit question{% else %}New question{% endif %}{% endblock %}
+{% block content %}
+<div class="narrow stack">
+<div><a class="back" href="{% url 'bank_detail' bank.pk %}">{{ bank }}</a><h1>{% if question.pk %}Edit question{% else %}New question{% endif %}</h1></div>
+<form method="post" class="sheet stack">{% csrf_token %}{% include "_form_errors.html" %}
+  {% include "_field.html" with field=form.kind ticks="ticks--row" %}
+  {% include "_field.html" with field=form.text %}
+  <fieldset class="field" data-kinds="single multi"><legend>Options</legend><span class="help">Tick what's right. Leave the boxes you don't need empty.</span>
+    {% for row in form.option_rows %}
+    <div class="tick"><input type="checkbox" name="correct" value="{{ row.index }}" {% if row.correct %}checked{% endif %} aria-label="Option {{ row.letter }} is right"><input type="hidden" name="option_id_{{ row.index }}" value="{{ row.id }}"><input type="text" name="option_{{ row.index }}" value="{{ row.text }}" maxlength="500" dir="auto" aria-label="Option {{ row.letter }}" placeholder="{{ row.letter }}"></div>
+    {% endfor %}
+  </fieldset>
+  <div data-kinds="multi">{% include "_field.html" with field=form.partial %}<p class="help">Each right option earns its share and each wrong one takes a share away.</p></div>
+  <div data-kinds="numeric" class="stack">{% include "_field.html" with field=form.answer required_hint_off=True %}{% include "_field.html" with field=form.tolerance %}{% include "_field.html" with field=form.unit %}</div>
+  <div data-kinds="short" class="stack">{% include "_field.html" with field=form.accepted required_hint_off=True %}{% include "_field.html" with field=form.case_sensitive %}</div>
+  <div data-kinds="written">{% include "_field.html" with field=form.guide %}</div>
+  {% include "_field.html" with field=form.marks %}
+  {% include "_field.html" with field=form.topic %}
+  {% include "_field.html" with field=form.explanation %}
+  <div class="actions"><button class="btn btn--main">Save question</button>{% if not question.pk %}<button class="btn" name="another">Save and write another</button>{% endif %}<a href="{% url 'bank_detail' bank.pk %}">Cancel</a></div>
+</form></div>
+{% endblock %}

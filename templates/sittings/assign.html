@@ -1,0 +1,8 @@
+{% extends "staff_base.html" %}{% block title %}Set {{ exam }}{% endblock %}
+{% block content %}
+<div class="narrow stack"><div><a class="back" href="{% if assignment %}{% url 'assignment' assignment.pk %}{% else %}{% url 'exam_detail' exam.pk %}{% endif %}">{{ exam }}</a><h1>{% if assignment %}Change the times{% else %}Set for a class{% endif %}</h1></div>
+{% for other in answers_out %}<p class="note note--warning">{{ other.classroom }} has already seen the answers to this exam. For another class, a copy with some new questions is safer.</p>{% endfor %}
+<form method="post" class="sheet stack">{% csrf_token %}{% include "_form_errors.html" %}{% for field in form %}{% include "_field.html" %}{% endfor %}
+<p class="help">Times are on the school's clock ({{ user.school.timezone }}). Each student gets {{ exam.duration_minutes }} minutes from when they start, but nobody can go on past closing. Someone who starts late has less time.</p>
+<div class="actions"><button class="btn btn--main">{% if assignment %}Save times{% else %}Set exam{% endif %}</button></div></form></div>
+{% endblock %}

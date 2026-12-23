@@ -1,0 +1,7 @@
+{% extends "staff_base.html" %}{% block title %}Marking{% endblock %}
+{% block content %}
+<div><a class="back" href="{% url 'assignment' assignment.pk %}">{{ exam }}, {{ assignment.classroom }}</a><h1>Marking</h1></div>
+{% if questions %}<p>You mark one question at a time for the whole class. Names stay hidden until you open a student's paper.</p>
+<div class="sheet sheet--flush scroll"><table><thead><tr><th>Question</th><th></th><th class="n">To mark</th></tr></thead><tbody>{% for row in questions %}<tr><td><a href="{% url 'mark_question' assignment.pk row.question.pk %}">Question {{ row.number }}</a></td><td dir="auto">{{ row.question.text|truncatechars:90 }}</td><td class="n">{{ row.waiting }}</td></tr>{% endfor %}</tbody></table></div>
+{% else %}<div class="sheet narrow"><h2>Everything is marked</h2><p><a href="{% url 'assignment' assignment.pk %}#results">Go to the results</a></p></div>{% endif %}
+{% endblock %}

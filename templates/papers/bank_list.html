@@ -1,0 +1,9 @@
+{% extends "staff_base.html" %}{% block title %}Question banks{% endblock %}
+{% block content %}
+<div class="head"><h1>Question banks</h1><div class="actions"><a class="btn btn--main" href="{% url 'bank_new' %}">New bank</a></div></div>
+<div class="sheet sheet--flush scroll">
+{% if banks %}<table><thead><tr><th>Bank</th><th>Made by</th><th></th><th class="n">Questions</th></tr></thead><tbody>
+{% for bank in banks %}<tr><td><a href="{% url 'bank_detail' bank.pk %}">{{ bank }}</a></td><td>{{ bank.owner }}</td><td>{% if bank.shared %}<span class="tag">Shared</span>{% endif %}</td><td class="n">{{ bank.size }}</td></tr>{% endfor %}
+</tbody></table>{% else %}<p class="empty">A bank holds questions you can use again in any exam. Make your first one.</p>{% endif %}
+</div>
+{% endblock %}

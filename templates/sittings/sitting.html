@@ -1,0 +1,39 @@
+{% extends "base.html" %}{% load static %}{% block title %}{{ exam }}{% endblock %}
+{% block scripts %}<script type="module" src="{% static 'js/exam.js' %}"></script>{% endblock %}
+{% block top %}
+<header class="exam-bar"><div class="exam-bar__in">
+  <div class="exam-bar__title"><b>{{ exam }}</b><span id="save-status" role="status" data-state="saved">Loading…</span></div>
+  <div><span class="sr-only">Time left</span> <span id="timer" role="timer">--:--</span></div>
+  <button class="btn btn--main" type="button" id="open-hand-in">Hand in</button>
+</div></header>
+<p id="announce" class="sr-only" role="alert"></p>
+{% endblock %}
+{% block main_class %}exam{% endblock %}
+{% block content %}
+<noscript><p class="note note--error">This page needs JavaScript to save your answers. Tell your teacher now: your time has started.</p></noscript>
+<form id="paper" class="stack" inert autocomplete="off">
+  {% csrf_token %}
+  {% if exam.instructions %}<div class="sheet"><p class="qtext" dir="auto">{{ exam.instructions }}</p></div>{% endif %}
+  <div class="paper">
+  {% for question in paper %}
+  <section class="q" id="q{{ question.id }}" aria-labelledby="h{{ question.id }}">
+    <div class="q__head"><h2 id="h{{ question.id }}">Question {{ question.number }}</h2><span class="q__marks">{{ question.marks|num }} mark{{ question.marks|pluralize }}</span></div>
+    <p class="qtext" dir="auto">{{ question.text }}</p>
+    {% include "sittings/_question_input.html" %}
+    <div class="conflict" id="conflict-{{ question.id }}" role="alert" hidden>This answer was changed in another tab or computer. That version is shown now. <button type="button" class="link">Use what I had here</button></div>
+    <div class="q__foot small">
+      <label class="tick"><input type="checkbox" id="flag-{{ question.id }}" data-flag="{{ question.id }}" autocomplete="off"> Check this again later</label>
+      {% if question.kind == "single" or question.kind == "multi" %}<button type="button" class="link" data-clear="{{ question.id }}" hidden>Clear answer</button>{% endif %}
+    </div>
+  </section>
+  {% endfor %}
+  </div>
+</form>
+<nav class="strip sheet" aria-label="Questions">
+  <ol class="dots">{% for question in paper %}<li><a class="dot" href="#q{{ question.id }}" data-dot="{{ question.id }}" data-number="{{ question.number }}">{{ question.number }}</a></li>{% endfor %}</ol>
+</nav>
+<dialog id="hand-in" aria-labelledby="hand-in-title"><h2 id="hand-in-title">Hand in your exam?</h2><p id="hand-in-text"></p><p class="error" id="hand-in-problem" role="alert" hidden></p>
+<form method="dialog" class="actions"><button type="button" class="btn btn--main" id="confirm-hand-in">Hand in</button><button class="btn">Keep working</button></form></dialog>
+<dialog id="time-up" aria-labelledby="time-up-title"><h2 id="time-up-title">Time is up</h2><p id="time-up-text" role="status"></p></dialog>
+{{ page_data|json_script:"page-data" }}
+{% endblock %}

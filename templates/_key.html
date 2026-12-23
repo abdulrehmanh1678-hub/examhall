@@ -1,0 +1,10 @@
+{# A question's key, for teachers. #}
+{% if question.kind == "single" or question.kind == "multi" %}
+  <ul class="options">
+    {% for option in question.spec.options %}
+      <li class="option option--fixed"><input type="checkbox" disabled {% if option.correct %}checked{% endif %} aria-label="{{ option.correct|yesno:'Right,Wrong' }}"><span class="bubble {% if question.kind == 'multi' %}bubble--box{% endif %}" aria-hidden="true">{{ forloop.counter0|letter }}</span><span class="option__text" dir="auto">{{ option.text }}</span></li>
+    {% endfor %}
+  </ul>
+{% elif question.key %}
+  <p class="key"><span class="qtext" dir="auto">{{ question.key }}</span></p>
+{% endif %}

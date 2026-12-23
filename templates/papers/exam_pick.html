@@ -1,0 +1,12 @@
+{% extends "staff_base.html" %}{% block title %}Add questions{% endblock %}
+{% block content %}
+<div><a class="back" href="{% url 'exam_detail' exam.pk %}">{{ exam }}</a><h1>Add questions</h1></div>
+<form method="post" class="stack">{% csrf_token %}
+{% for bank in banks %}{% if bank.questions.all %}
+<section class="sheet"><div class="head"><h2>{{ bank }}</h2><label class="tick small"><input type="checkbox" data-check-all> Choose all</label></div>
+<div class="ticks">{% for question in bank.questions.all %}
+<label><input type="checkbox" name="question" value="{{ question.pk }}"><span dir="auto">{{ question.text|truncatechars:140 }} <span class="soft small">{{ question.get_kind_display }}, {{ question.marks|num }} mark{{ question.marks|pluralize }}{% if question.topic %}, {{ question.topic }}{% endif %}{% if question.pk in used %} · already on this paper{% endif %}</span></span></label>
+{% endfor %}</div></section>{% endif %}
+{% empty %}<p class="sheet">You have no question banks yet. <a href="{% url 'bank_new' %}">Make one</a> first.</p>{% endfor %}
+<div class="actions"><button class="btn btn--main">Add the ticked questions</button><a href="{% url 'exam_detail' exam.pk %}">Cancel</a></div></form>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% block title %}{{ exam }}{% endblock %}
+{% block content %}
+<div class="narrow stack">
+<div><a class="back" href="{% url 'student_home' %}">My exams</a><h1>{{ exam }}</h1></div>
+<div class="sheet">
+  <dl class="facts">
+    <dt>Class</dt><dd>{{ assignment.classroom }}</dd>
+    <dt>Paper</dt><dd>{{ size|count:"question" }}, {{ exam.total_marks|num }} marks</dd>
+    <dt>Time</dt><dd>{{ full_minutes }} minutes{% if extra %}, including {{ extra }} extra for you{% endif %}</dd>
+    <dt>Open</dt><dd>{{ assignment.opens_at|date:"D j M, H:i" }} to {{ ends|date:"D j M, H:i" }}</dd>
+    {% if exam.penalty_percent %}<dt>Wrong options</dt><dd>Lose {{ exam.penalty_percent }}% of the question's marks. A blank answer loses nothing.</dd>{% endif %}
+  </dl>
+  {% if exam.instructions %}<p class="qtext" dir="auto">{{ exam.instructions }}</p>{% endif %}
+</div>
+{% if is_open %}
+  {% if minutes < full_minutes %}<p class="note note--warning">The exam closes at {{ ends|date:"H:i" }}, so if you start now you have {{ minutes|count:"minute" }}, not {{ full_minutes }}.</p>{% endif %}
+  <div class="sheet"><h2>Before you start</h2>
+  <ul><li>The time starts when you press the button and keeps going if you close the page.</li><li>Answers are saved as you type. If the connection drops, carry on: they're sent when it's back.</li><li>You can come back to this page from another computer if yours stops working.</li></ul>
+  <form method="post">{% csrf_token %}<button class="btn btn--main btn--big">Start the exam</button></form></div>
+{% elif is_early %}<p class="note">It opens on {{ assignment.opens_at|date:"l j F" }} at {{ assignment.opens_at|date:"H:i" }}. Reload this page then.</p>
+{% else %}<p class="note">This exam has closed.</p>{% endif %}
+</div>
+{% endblock %}

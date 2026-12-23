@@ -1,0 +1,33 @@
+{% extends "staff_base.html" %}{% block title %}{{ exam }}{% endblock %}
+{% block content %}
+<div class="head"><div><a class="back" href="{% url 'exam_list' %}">Exams</a><h1>{{ exam }}</h1>
+<p class="soft">{{ questions|length|count:"question" }}, {{ exam.total_marks|num }} marks, {{ exam.duration_minutes }} minutes{% if exam.penalty_percent %}, {{ exam.penalty_percent }}% off for a wrong option{% endif %}</p></div>
+<div class="actions">{% if questions %}<a class="btn btn--main" href="{% url 'assign' exam.pk %}">Set for a class</a><a class="btn" href="{% url 'exam_preview' exam.pk %}">See it as a student</a>{% endif %}</div></div>
+
+{% if assignments %}<section class="sheet sheet--flush scroll"><div class="sheet__title"><h2>Set for</h2></div><table><thead><tr><th>Class</th><th>Opens</th><th>Closes</th></tr></thead><tbody>
+{% for assignment in assignments %}<tr><td><a href="{% url 'assignment' assignment.pk %}">{{ assignment.classroom }}</a></td><td>{{ assignment.opens_at|date:"j M Y, H:i" }}</td><td>{{ assignment.closes_at|date:"j M Y, H:i" }}</td></tr>{% endfor %}</tbody></table></section>{% endif %}
+
+{% if locked %}<p class="note">Students have started this exam, so the paper is fixed. If an answer in the key is wrong you can still correct it, and everyone is marked again.</p>{% endif %}
+
+<section class="stack"><div class="head"><h2>The paper</h2>{% if not locked %}<a class="btn" href="{% url 'exam_pick' exam.pk %}">Add questions</a>{% endif %}</div>
+{% if questions %}<div class="paper">
+{% for question in questions %}
+<article class="q" id="q{{ question.pk }}">
+  <div class="q__head"><h3>Question {{ forloop.counter }}</h3><span class="q__marks">{{ question.marks|num }} mark{{ question.marks|pluralize }}</span></div>
+  <p class="qtext" dir="auto">{{ question.text }}</p>
+  {% include "_key.html" %}
+  {% if question.voided %}<p><span class="tag tag--warn">Left out: full marks for everyone</span></p>{% endif %}
+  <div class="q__foot no-print">
+  {% if locked %}<a href="{% url 'correct_key' exam.pk question.pk %}">Correct the key</a>
+  {% else %}<form method="post" action="{% url 'paper_question' exam.pk question.pk %}" class="actions">{% csrf_token %}
+    <label class="tick small">Marks <input type="number" name="marks" value="{{ question.marks|num }}" step="0.25" min="0.25" max="100"></label><button class="link" name="action" value="marks">Save marks</button>
+    {% if not forloop.first %}<button class="link" name="action" value="up">Move up</button>{% endif %}{% if not forloop.last %}<button class="link" name="action" value="down">Move down</button>{% endif %}
+    <button class="link" name="action" value="remove">Take out</button></form>{% endif %}
+  </div>
+</article>{% endfor %}</div>
+{% else %}<p class="sheet">There's nothing on the paper yet. Add questions from your banks.</p>{% endif %}</section>
+
+<section class="actions no-print">{% if not locked %}<a class="btn" href="{% url 'exam_edit' exam.pk %}">Edit title, time and rules</a>{% endif %}
+<form method="post" action="{% url 'exam_duplicate' exam.pk %}">{% csrf_token %}<button class="btn">Make a copy</button></form>
+{% if not locked and not assignments %}<form method="post" action="{% url 'exam_delete' exam.pk %}" data-confirm="Delete this exam?">{% csrf_token %}<button class="btn">Delete exam</button></form>{% endif %}</section>
+{% endblock %}

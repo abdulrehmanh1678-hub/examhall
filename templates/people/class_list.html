@@ -1,0 +1,11 @@
+{% extends "staff_base.html" %}{% block title %}Classes{% endblock %}
+{% block content %}
+<div class="head"><div><h1>Classes</h1></div><div class="actions"><a class="btn btn--main" href="{% url 'class_new' %}">New class</a></div></div>
+<div class="sheet sheet--flush scroll">
+  {% if classes %}
+  <table><thead><tr><th>Class</th><th>Teachers</th><th class="n">Students</th></tr></thead><tbody>
+  {% for class in classes %}<tr><td><a href="{% url 'class_detail' class.pk %}">{{ class }}</a>{% if class.archived %} <span class="tag">Archived</span>{% endif %}</td><td>{{ class.teachers.all|join:", " }}</td><td class="n">{{ class.size }}</td></tr>{% endfor %}
+  </tbody></table>
+  {% else %}<p class="empty">You have no classes yet. Make one, then paste in your students' names.</p>{% endif %}
+</div>
+{% endblock %}

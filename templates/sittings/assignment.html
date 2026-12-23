@@ -1,0 +1,21 @@
+{% extends "staff_base.html" %}{% block title %}{{ exam }} · {{ assignment.classroom }}{% endblock %}
+{% block content %}
+<div class="head"><div><a class="back" href="{% url 'teacher_home' %}">Today</a><h1>{{ exam }}</h1><p class="soft">{{ assignment.classroom }}. {{ assignment.opens_at|date:"D j M, H:i" }} to {{ assignment.closes_at|date:"D j M, H:i" }}.</p></div>
+<div class="actions">{% if waiting %}<a class="btn btn--main" href="{% url 'marking' assignment.pk %}">Mark {{ waiting|count:"answer" }}</a>{% endif %}{% if count.done %}<a class="btn" href="{% url 'statistics' assignment.pk %}">How it went</a><a class="btn" href="{% url 'results_csv' assignment.pk %}">Download marks</a>{% endif %}</div></div>
+{% if late %}<p class="note note--warning">{{ late|count:"answer" }} arrived after time was up. Open the student's paper to see {{ late|pluralize:"it,them" }} and decide.</p>{% endif %}
+<section class="sheet sheet--flush scroll" id="roster" {% if state == "open" or count.open %}data-url="{% url 'roster' assignment.pk %}"{% endif %}>{% include "sittings/_roster.html" %}</section>
+{% if not assignment.released_at %}
+<section class="sheet"><h2>Give more time</h2><form method="post" action="{% url 'add_time' assignment.pk %}" class="row">{% csrf_token %}
+<div class="field"><label for="student">Who</label><select id="student" name="student"><option value="all">Everyone who hasn't finished</option>{% for row in rows %}<option value="{{ row.student.pk }}">{{ row.student }}</option>{% endfor %}</select></div>
+<div class="field"><label for="minutes">Extra minutes</label><input type="number" id="minutes" name="minutes" min="1" max="300" value="5" required></div><button class="btn">Give time</button></form>
+<p class="help">Works before they start, while they sit, or after. Someone who has finished can carry on where they stopped.</p></section>
+{% endif %}
+<section class="sheet" id="results"><h2>Results</h2>
+{% if assignment.shows_answers %}<p>Released on {{ assignment.released_at|date:"j M Y, H:i" }}. Students see their marks, your feedback and the right answers.</p>
+{% else %}{% if assignment.released_at %}<p>Students can see their total mark. You can show them the rest too.</p>{% endif %}
+{% if problem %}<p class="soft">{{ problem }}</p>{% else %}<form method="post" action="{% url 'release' assignment.pk %}" class="stack" data-confirm="Release the results? This can't be undone.">{% csrf_token %}
+<fieldset class="field"><legend>What should students see?</legend><div class="ticks">{% for value, label in levels %}{% if not assignment.released_at or value == "full" %}<label><input type="radio" name="level" value="{{ value }}" {% if value == "full" %}checked{% endif %}> {{ label }}</label>{% endif %}{% endfor %}</div></fieldset>
+<div><button class="btn btn--main">Release results</button></div></form>{% endif %}{% endif %}</section>
+<section class="actions">{% if not assignment.released_at %}<a class="btn" href="{% url 'assignment_edit' assignment.pk %}">Change the times</a>{% endif %}{% if can_edit_exam %}<a class="btn" href="{% url 'exam_detail' exam.pk %}">Open the paper</a>{% endif %}
+{% if not count.open and not count.done %}<form method="post" action="{% url 'assignment_delete' assignment.pk %}" data-confirm="Take this exam back from the class?">{% csrf_token %}<button class="btn">Take it back</button></form>{% endif %}</section>
+{% endblock %}

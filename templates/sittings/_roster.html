@@ -1,0 +1,8 @@
+<div class="sheet__title"><h2>{{ rows|length|count:"student" }}</h2><span class="soft small">{{ count.open }} sitting now, {{ count.done }} finished, {{ count.none }} not started · {{ now|date:"H:i:s" }}</span></div>
+<table><thead><tr><th>Name</th><th>Status</th><th class="n">Answered</th><th class="n">Time left</th><th class="n">Mark</th></tr></thead><tbody>
+{% for row in rows %}<tr><td>{% if row.sitting %}<a href="{% url 'script' row.sitting.pk %}">{{ row.student }}</a>{% else %}{{ row.student }}{% endif %}{% if row.extra %} <span class="tag">+{{ row.extra }} min</span>{% endif %}</td>
+<td>{% if not row.sitting %}<span class="soft">{% if state == "closed" %}Did not sit{% else %}Not started{% endif %}</span>{% elif row.sitting.is_open %}<span class="tag tag--live">Sitting</span>{% if row.quiet %} <span class="tag tag--warn">No contact since {{ row.sitting.last_seen_at|date:"H:i" }}</span>{% endif %}{% else %}{{ row.sitting.get_ended_by_display }}{% if row.sitting.late %} <span class="tag tag--warn">{{ row.sitting.late }} late</span>{% endif %}{% endif %}</td>
+<td class="n">{% if row.sitting %}{{ row.sitting.answered }} / {{ row.size }}{% endif %}</td>
+<td class="n">{% if row.minutes_left is not None %}{{ row.minutes_left }} min{% endif %}</td>
+<td class="n">{% if row.sitting and not row.sitting.is_open %}{{ row.sitting.score|num }} / {{ row.sitting.max_score|num }}{% if row.sitting.to_mark %}<br><span class="soft small">{{ row.sitting.to_mark }} to mark</span>{% endif %}{% endif %}</td></tr>
+{% empty %}<tr><td colspan="5">Nobody is in this class yet.</td></tr>{% endfor %}</tbody></table>

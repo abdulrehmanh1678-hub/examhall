@@ -1,0 +1,6 @@
+{% extends "staff_base.html" %}{% block title %}Preview{% endblock %}
+{% block content %}
+<div class="head"><div><a class="back" href="{% url 'exam_detail' exam.pk %}">{{ exam }}</a><h1>What students see</h1><p class="soft">Try it out. Nothing here is saved.{% if exam.shuffle_questions or exam.shuffle_options %} Each student gets their own order.{% endif %}</p></div></div>
+{% if exam.instructions %}<div class="sheet"><p class="qtext" dir="auto">{{ exam.instructions }}</p></div>{% endif %}
+<div class="paper">{% for question in questions %}<article class="q"><div class="q__head"><h2>Question {{ question.number }}</h2><span class="q__marks">{{ question.marks|num }} mark{{ question.marks|pluralize }}</span></div><p class="qtext" dir="auto">{{ question.text }}</p>{% include "sittings/_question_input.html" %}</article>{% endfor %}</div>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "staff_base.html" %}{% block title %}New passwords{% endblock %}
+{% block content %}
+<div class="head no-print">
+  <div><h1>{{ slips|length|count:"sign-in slip" }}</h1><p>Print or copy these now. They're shown once and can't be looked up again. Each person chooses their own password when they first sign in.</p></div>
+  <div class="actions"><button class="btn btn--main" type="button" data-print>Print</button>
+  <a class="btn" href="{% if back %}{% url 'class_detail' back.pk %}{% else %}{% url 'staff' %}{% endif %}">I have them</a></div>
+</div>
+<div class="slips">
+  {% for slip in slips %}
+  <div class="slip"><strong>{{ slip.full_name }}</strong><dl class="facts"><dt>Username</dt><dd><code>{{ slip.username }}</code></dd><dt>Password</dt><dd><code>{{ slip.password }}</code></dd></dl></div>
+  {% endfor %}
+</div>
+{% endblock %}

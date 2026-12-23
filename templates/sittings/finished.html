@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% block title %}{{ exam }}{% endblock %}
+{% block content %}
+<div><a class="back" href="{% url 'student_home' %}">My exams</a><h1>{{ exam }}</h1></div>
+<div class="sheet">
+{% if assignment.released_at and not sitting.to_mark %}
+  <p class="score">{{ sitting.score|num }}<small> / {{ sitting.max_score|num }}</small></p><p>{{ sitting.percent|floatformat:0 }}%</p>
+{% elif assignment.released_at %}<h2>One of your answers is being marked again</h2><p>Your result comes back when that's done.</p>
+{% else %}
+  <h2>{% if sitting.ended_by == "clock" %}Time ran out, and your answers were handed in{% else %}Your exam is handed in{% endif %}</h2>
+  <p>It ended at {{ sitting.submitted_at|date:"H:i" }} on {{ sitting.submitted_at|date:"j F" }}. You'll see your result here once your teacher releases it.</p>
+  {% with late=sitting.late_count %}{% if late %}<p class="note note--warning">{{ late|count:"answer" }} reached the school after time was up. Your teacher can see that and decides whether to count {{ late|pluralize:"it,them" }}.</p>{% endif %}{% endwith %}
+{% endif %}
+</div>
+{% if paper %}<div class="paper">
+{% for item in paper %}
+<section class="q"><div class="q__head"><h2>Question {{ item.number }}</h2><span class="q__marks"><span class="verdict verdict--{{ item.answer.verdict }}">{{ item.answer.get_verdict_display }}</span> · {{ item.answer.marks|num }} of {{ item.marks|num }}</span></div>
+<p class="qtext" dir="auto">{{ item.text }}</p>
+<div><h3 class="small soft">Your answer</h3>{% if item.answer.shown %}<p class="written" dir="auto">{{ item.answer.shown }}</p>{% else %}<p class="soft">You left this blank.</p>{% endif %}</div>
+{% if item.answer.feedback %}<div><h3 class="small soft">From your teacher</h3><p class="qtext" dir="auto">{{ item.answer.feedback }}</p></div>{% endif %}
+{% if item.answer.question.voided %}<p class="key">This question was left out, so everyone got full marks for it.</p>{% elif item.key and item.answer.verdict != "right" or item.explanation %}<div class="key">{% if item.key and item.answer.verdict != "right" %}<p><b>Right answer:</b> <span dir="auto">{{ item.key }}</span></p>{% endif %}{% if item.explanation %}<p class="qtext" dir="auto">{{ item.explanation }}</p>{% endif %}</div>{% endif %}
+</section>{% endfor %}</div>{% endif %}
+{% endblock %}

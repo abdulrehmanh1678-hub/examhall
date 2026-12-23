@@ -1,0 +1,16 @@
+{# Where a student answers. "question" comes from student_view() and has no key in it. #}
+{% if question.kind == "single" or question.kind == "multi" %}
+<fieldset class="options"><legend class="sr-only">Answer to question {{ question.number }}</legend>
+{% if question.kind == "multi" %}<p class="help">Choose every option that's right.</p>{% endif %}
+{% for option in question.options %}
+<label class="option"><input type="{% if question.kind == 'multi' %}checkbox{% else %}radio{% endif %}" name="q{{ question.id }}" value="{{ option.id }}" data-question="{{ question.id }}" autocomplete="off" {% if question.value %}{% if option.id == question.value or question.kind == "multi" and option.id in question.value %}checked{% endif %}{% endif %}>
+<span class="bubble {% if question.kind == 'multi' %}bubble--box{% endif %}" aria-hidden="true">{{ forloop.counter0|letter }}</span><span class="option__text" dir="auto">{{ option.text }}</span></label>
+{% endfor %}</fieldset>
+{% elif question.kind == "numeric" %}
+<label class="answer-line"><span class="sr-only">Answer to question {{ question.number }}</span><input type="text" inputmode="text" class="answer-box" name="q{{ question.id }}" value="{{ question.value|default_if_none:'' }}" data-question="{{ question.id }}" maxlength="60" autocomplete="off" spellcheck="false">{% if question.unit %}<span>{{ question.unit }}</span>{% endif %}</label>
+{% elif question.kind == "short" %}
+<label class="answer-line"><span class="sr-only">Answer to question {{ question.number }}</span><input type="text" class="answer-box" dir="auto" name="q{{ question.id }}" value="{{ question.value|default_if_none:'' }}" data-question="{{ question.id }}" maxlength="300" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+{% else %}
+<label><span class="sr-only">Answer to question {{ question.number }}</span><textarea class="answer-box" dir="auto" rows="8" name="q{{ question.id }}" data-question="{{ question.id }}" maxlength="20000" autocomplete="off" spellcheck="false">
+{{ question.value|default_if_none:"" }}</textarea></label>
+{% endif %}

@@ -1,0 +1,9 @@
+{% extends "staff_base.html" %}{% block title %}Correct the key{% endblock %}
+{% block content %}
+<div class="narrow stack"><div><a class="back" href="{% url 'exam_detail' exam.pk %}">{{ exam }}</a><h1>Correct the key to question {{ number }}</h1></div>
+<form method="post" class="sheet stack">{% csrf_token %}{% include "_form_errors.html" %}<p class="qtext" dir="auto">{{ question.text }}</p>
+{% if options %}<fieldset class="options"><legend class="sr-only">Right options</legend>{% for option in options %}<label class="option"><input type="{% if question.kind == 'multi' %}checkbox{% else %}radio{% endif %}" name="correct" value="{{ option.id }}" {% if option.correct %}checked{% endif %}><span class="bubble {% if question.kind == 'multi' %}bubble--box{% endif %}" aria-hidden="true">{{ forloop.counter0|letter }}</span><span class="option__text" dir="auto">{{ option.text }}</span></label>{% endfor %}</fieldset>{% endif %}
+{% for field in form %}{% include "_field.html" with required_hint_off=True %}{% endfor %}
+<p class="help">{{ sat|count:"finished paper" }} will be marked again. Marks you gave by hand stay as they are.</p>
+<div class="actions"><button class="btn btn--main">Save and mark again</button><a href="{% url 'exam_detail' exam.pk %}">Cancel</a></div></form></div>
+{% endblock %}

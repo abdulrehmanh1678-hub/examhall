@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% block title %}Sign in{% endblock %}
+{% block top %}{% endblock %}{% block main_class %}door{% endblock %}
+{% block content %}
+<div class="sheet">
+  <h1 class="brand">{% include "_mark.html" %}ExamHall</h1>
+  {% include "_form_errors.html" %}
+  <form method="post" class="stack">
+    {% csrf_token %}
+    {% include "_field.html" with field=form.username %}
+    {% include "_field.html" with field=form.password %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <div><button class="btn btn--main">Sign in</button></div>
+  </form>
+  <p class="soft small">Your school gives you your username. If you've forgotten your password, ask your teacher for a new one.</p>
+</div>
+{% endblock %}

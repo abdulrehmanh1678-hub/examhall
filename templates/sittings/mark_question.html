@@ -1,0 +1,14 @@
+{% extends "staff_base.html" %}{% block title %}Mark question {{ number }}{% endblock %}
+{% block content %}
+<div><a class="back" href="{% url 'marking' assignment.pk %}">Marking</a><h1>Question {{ number }}</h1></div>
+<div class="sheet"><p class="qtext" dir="auto">{{ question.text }}</p>{% if question.key %}<div class="key"><b>{% if question.kind == "written" %}Marking guide{% else %}Key{% endif %}</b><p class="qtext" dir="auto">{{ question.key }}</p></div>{% endif %}</div>
+{% if groups %}<form method="post" class="stack">{% csrf_token %}<div class="paper">
+{% for group in groups %}{% with answer=group.first %}
+<section class="q"><div class="q__head"><h2 class="small">Answer {{ forloop.counter }}</h2>{% if group.size > 1 %}<span class="tag">{{ group.size }} students wrote this</span>{% endif %}</div>
+<p class="written" dir="auto">{{ answer.shown }}</p><input type="hidden" name="group_{{ answer.pk }}" value="{{ group.ids }}">
+<div class="markline"><div class="field"><label for="m{{ answer.pk }}">Marks out of {{ question.marks|num }}</label><input type="number" id="m{{ answer.pk }}" name="marks_{{ answer.pk }}" min="0" max="{{ question.marks|num }}" step="0.25" value="{{ group.typed }}" {% if group.problem %}aria-invalid="true"{% endif %}></div>
+<div class="field"><label for="f{{ answer.pk }}">Feedback <span class="soft">(optional)</span></label><input type="text" id="f{{ answer.pk }}" name="feedback_{{ answer.pk }}" maxlength="2000" dir="auto"></div></div>
+{% if group.problem %}<p class="error">{{ group.problem }}</p>{% endif %}</section>{% endwith %}{% endfor %}</div>
+<div class="actions"><button class="btn btn--main">Save marks</button><span class="soft">{% if left %}{{ left }} more after these. {% endif %}Leave marks empty to come back to an answer later.</span></div></form>
+{% else %}<p class="sheet">Every answer to this question is marked.</p>{% endif %}
+{% endblock %}

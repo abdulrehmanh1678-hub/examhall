@@ -1,0 +1,22 @@
+{% extends "staff_base.html" %}{% block title %}{{ bank }}{% endblock %}
+{% block content %}
+<div class="head"><div><a class="back" href="{% url 'bank_list' %}">Question banks</a><h1>{{ bank }}</h1><p class="soft">Made by {{ bank.owner }}{% if bank.shared %}, shared with the school{% endif %}</p></div>
+{% if can_edit %}<div class="actions"><a class="btn btn--main" href="{% url 'question_new' bank.pk %}">New question</a><a class="btn" href="{% url 'bank_edit' bank.pk %}">Edit bank</a></div>{% endif %}</div>
+<form class="row" role="search"><div class="field"><label for="q">Find a question or topic</label><input type="search" id="q" name="q" value="{{ search }}"></div><button class="btn">Find</button>{% if search %}<a href="{% url 'bank_detail' bank.pk %}">Show all</a>{% endif %}</form>
+{% if questions %}
+<div class="paper">
+{% for question in questions %}
+<article class="q" id="q{{ question.pk }}">
+  <div class="q__head"><h2 class="small">{{ question.get_kind_display }}{% if question.topic %} · {{ question.topic }}{% endif %}</h2><span class="q__marks">{{ question.marks|num }} mark{{ question.marks|pluralize }}</span></div>
+  <p class="qtext" dir="auto">{{ question.text }}</p>
+  {% include "_key.html" %}
+  {% if can_edit %}<div class="q__foot"><a href="{% url 'question_edit' bank.pk question.pk %}">Edit</a><form method="post" action="{% url 'question_delete' bank.pk question.pk %}" data-confirm="Delete this question from the bank?">{% csrf_token %}<button class="link">Delete</button></form></div>{% endif %}
+</article>
+{% endfor %}
+</div>
+{% else %}<p class="sheet">{% if search %}Nothing here matches “{{ search }}”.{% else %}This bank is empty. Write a question, or import a file.{% endif %}</p>{% endif %}
+{% if can_edit %}
+<section class="sheet narrow"><h2>Import from a spreadsheet</h2><p>Start from the <a href="{% url 'import_template' %}">example file</a>, which has one question of each kind. If any line has a mistake, nothing is added and you're told which lines to fix.</p>
+<form method="post" enctype="multipart/form-data" action="{% url 'bank_import' bank.pk %}" class="stack">{% csrf_token %}{% include "_field.html" with field=import_form.file %}<div><button class="btn">Import questions</button></div></form></section>
+{% endif %}
+{% endblock %}

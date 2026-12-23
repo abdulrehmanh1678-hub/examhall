@@ -1,0 +1,6 @@
+{% extends "staff_base.html" %}{% block title %}{{ bank.pk|yesno:"Edit bank,New bank,New bank" }}{% endblock %}
+{% block content %}
+<div class="narrow stack"><h1>{% if bank.pk %}Edit {{ bank }}{% else %}New question bank{% endif %}</h1>
+<form method="post" class="sheet stack">{% csrf_token %}{% for field in form %}{% include "_field.html" %}{% endfor %}
+<div class="actions"><button class="btn btn--main">Save bank</button><a href="{% url 'bank_list' %}">Cancel</a></div></form></div>
+{% endblock %}

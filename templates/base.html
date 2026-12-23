@@ -1,0 +1,44 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}ExamHall{% endblock %} · ExamHall</title>
+  <link rel="icon" href="{% static 'favicon.svg' %}" type="image/svg+xml">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  {% block scripts %}{% endblock %}
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the page</a>
+  {% block top %}
+  <header class="top">
+    <div class="top__in">
+      <a class="brand" href="{% url 'home' %}">{% include "_mark.html" %}ExamHall</a>
+      <nav aria-label="Main">
+        {% if user.is_teaching %}
+          <a href="{% url 'teacher_home' %}" {% if section == "home" %}aria-current="page"{% endif %}>Today</a>
+          <a href="{% url 'exam_list' %}" {% if section == "exams" %}aria-current="page"{% endif %}>Exams</a>
+          <a href="{% url 'bank_list' %}" {% if section == "banks" %}aria-current="page"{% endif %}>Question banks</a>
+          <a href="{% url 'class_list' %}" {% if section == "classes" %}aria-current="page"{% endif %}>Classes</a>
+          {% if user.is_admin %}<a href="{% url 'staff' %}" {% if section == "staff" %}aria-current="page"{% endif %}>Staff</a>{% endif %}
+        {% elif user.is_authenticated %}
+          <a href="{% url 'student_home' %}" {% if section == "home" %}aria-current="page"{% endif %}>My exams</a>
+        {% endif %}
+      </nav>
+      <div class="who">
+        <a href="{% url 'password_change' %}">{{ user }}</a>
+        <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="link">Sign out</button></form>
+      </div>
+    </div>
+  </header>
+  {% endblock %}
+  <main id="main" class="{% block main_class %}{% endblock %}">
+    {% if messages %}
+      <div class="notes" role="status">
+        {% for message in messages %}<p class="note note--{{ message.tags }}">{{ message }}</p>{% endfor %}
+      </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

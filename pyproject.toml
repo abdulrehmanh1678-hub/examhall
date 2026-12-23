@@ -1,0 +1,33 @@
+[project]
+name = "examhall"
+version = "1.0.0"
+description = "Timed online exams for schools and tutoring centres, with a clock students can't change."
+requires-python = ">=3.12"
+
+[tool.ruff]
+line-length = 120
+extend-exclude = ["migrations"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "DJ", "S", "PTH", "RUF"]
+ignore = [
+  "RUF001", # curly quotes and dashes in text people read
+  "RUF002",
+  "RUF003",
+  "RUF012", # Django's Meta lists
+  "S311", # random.Random only puts questions in an order; ids and passwords use secrets
+  "DJ008",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S"]
+"config/settings.py" = ["S104", "S105"]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "tests.settings"
+testpaths = ["tests"]
+addopts = "--ignore=tests/browser -n auto"
+
+[tool.djlint]
+profile = "django"
+ignore = "H006,H015,H025,H030,H043,T002"
