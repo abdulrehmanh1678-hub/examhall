@@ -163,6 +163,8 @@ def _save_one(sitting, answer, item, value, now):
     answer.version += 1
     answer.writer, answer.writer_seq = item["writer"], item["seq"]
     answer.saved_at = now
+    # If the exam was opened again, this replaces whatever had arrived late before.
+    answer.late_value = answer.late_at = None
     answer.save()
     return "saved"
 

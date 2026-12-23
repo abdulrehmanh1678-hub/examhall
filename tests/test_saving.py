@@ -103,6 +103,16 @@ def test_a_late_answer_counts_only_if_the_teacher_says_so(world, sitting):
     assert value_of(sitting, q) == "photosynthesis"
 
 
+def test_a_new_answer_after_opening_again_replaces_the_late_one(world, sitting):
+    q = world.questions["short"]
+    world.clock.forward(minutes=40)
+    save_one(sitting, q, "late")
+    services.add_time(world.assignment, world.ann, 10, world.tara)
+    save_one(sitting, q, "photosynthesis", seq=2)
+    answer = sitting.answers.get(question=q)
+    assert (answer.value, answer.late_at) == ("photosynthesis", None)
+
+
 def test_late_answers_stop_once_results_are_out(world, sitting):
     world.clock.forward(hours=3)
     services.close_expired()

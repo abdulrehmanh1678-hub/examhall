@@ -94,7 +94,7 @@ A save carries the id of the tab that made it, a sequence number, and the versio
 
 ```sh
 pip install -r requirements-dev.txt
-pytest                                      # 214 tests
+pytest                                      # 215 tests
 npm test                                    # 15 tests of the answer queue, no packages needed
 pytest -o addopts= -n 3 tests/browser       # 16 tests in Chrome, with DATABASE_URL set to PostgreSQL
 ```
