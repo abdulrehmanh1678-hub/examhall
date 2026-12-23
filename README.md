@@ -1,5 +1,7 @@
 # ExamHall
 
+[![CI](https://github.com/abdulrehmanh1678-hub/examhall/actions/workflows/ci.yml/badge.svg)](https://github.com/abdulrehmanh1678-hub/examhall/actions/workflows/ci.yml)
+
 Timed online exams for schools and tutoring centres. Teachers build a paper from question banks and set it for a class. Students sit it in a browser. Most marking is automatic, and teachers mark the rest one question at a time without seeing names.
 
 ![A student's exam, laid out like an optical answer sheet, with the time left and a strip of question numbers](docs/exam.png)
