@@ -262,9 +262,9 @@ class Command(BaseCommand):
         ExtraTime.objects.create(assignment=live, student=students[4], minutes=15)
         for index, student in enumerate(students[1:12]):
             started = now - timedelta(minutes=18 - index)
-            self.sit(
-                live, student, ability[student.pk], started, rng, share=0.35 + index * 0.06, finish=index in {0, 3}
-            )
+            finish = index in {0, 3}
+            share = 1.0 if finish else 0.35 + index * 0.06
+            self.sit(live, student, ability[student.pk], started, rng, share=share, finish=finish)
 
         # Coming up.
         following = self.exam(school, staff["hina"], "Biology: end of term", 60, cells, penalty_percent=0)
