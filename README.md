@@ -107,7 +107,10 @@ pip install -r requirements-dev.txt
 pytest                                      # 215 tests
 npm test                                    # 15 tests of the answer queue, no packages needed
 pytest -o addopts= -n 3 tests/browser       # 16 tests in Chrome, with DATABASE_URL set to PostgreSQL
+BROWSER=firefox pytest -o addopts= -n 3 tests/browser     # or webkit, after "playwright install firefox webkit"
 ```
+
+On every push the browser tests run in Chrome, Firefox and WebKit. WebKit is the engine inside Safari and inside nearly every browser on an iPad. This is its Linux build, so try a real iPad before a real exam: nobody has yet.
 
 The browser tests sit real exams: they cut the connection, change the computer's clock, close the page, let the time run out and read everything the browser receives, looking for the key. The race tests start, save, hand in and mark at the same instant against PostgreSQL, and are skipped on SQLite. One list covers every address in the app and who may open it, and a new address fails the tests until it's added there.
 

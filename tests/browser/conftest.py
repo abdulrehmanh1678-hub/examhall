@@ -1,6 +1,11 @@
-"""The real pages in a real Chrome. Needs PostgreSQL, because the browser and the test share the database."""
+"""The real pages in a real browser. Needs PostgreSQL, because the browser and the test share the database.
+
+BROWSER=firefox or BROWSER=webkit runs them in that engine instead of Chrome. WebKit is the one inside Safari, and
+inside nearly every browser on an iPad. Get either with "playwright install firefox webkit".
+"""
 
 import os
+import re
 
 import pytest
 from playwright.sync_api import sync_playwright
@@ -25,27 +30,34 @@ def clock():
 
 
 @pytest.fixture(scope="session")
-def chrome():
+def browser():
+    name = os.environ.get("BROWSER", "chrome")
     with sync_playwright() as playwright:
-        browser = playwright.chromium.launch(channel=os.environ.get("BROWSER_CHANNEL", "chrome"))
+        if name == "chrome":
+            browser = playwright.chromium.launch(channel=os.environ.get("BROWSER_CHANNEL", "chrome"))
+        else:
+            browser = getattr(playwright, name).launch()
         yield browser
         browser.close()
 
 
 @pytest.fixture
-def visit(chrome, live_server):
+def visit(browser, live_server):
     """visit(user, path) opens a page signed in as that user, and fails the test on any script error."""
     contexts, problems = [], []
 
     def open_page(user=None, path="/", context=None, **options):
         if context is None:
-            context = chrome.new_context(base_url=live_server.url, locale="en-GB", **options)
+            context = browser.new_context(base_url=live_server.url, locale="en-GB", **options)
             contexts.append(context)
         page = context.new_page()
         page.on("pageerror", lambda error: problems.append(str(error)))
         page.on(
             "console",
-            lambda message: problems.append(message.text) if "Content Security Policy" in message.text else None,
+            # Firefox writes it with hyphens.
+            lambda message: (
+                problems.append(message.text) if re.search("content.security.policy", message.text, re.I) else None
+            ),
         )
         if user:
             page.goto("/sign-in/")

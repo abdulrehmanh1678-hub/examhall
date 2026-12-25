@@ -76,6 +76,10 @@ jobs:
 
   browser:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chrome, firefox, webkit]
     services:
       postgres:
         image: postgres:18-alpine
@@ -94,8 +98,12 @@ jobs:
           cache: pip
           cache-dependency-path: requirements*.txt
       - run: pip install -r requirements-dev.txt
-      - name: Sit exams in Chrome
+      - if: matrix.browser != 'chrome'
+        run: playwright install --with-deps ${{ matrix.browser }}
+      - name: Sit exams in ${{ matrix.browser }}
         run: pytest -o addopts= -n 3 tests/browser
+        env:
+          BROWSER: ${{ matrix.browser }}
 
   docker:
     runs-on: ubuntu-latest
